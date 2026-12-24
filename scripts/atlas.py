@@ -9,7 +9,7 @@ import rust, dsh, headers
 
 base=Path(__file__).resolve().parents[1]
 parse=argparse.ArgumentParser(description=__doc__)
-parse.add_argument("--version", action="version", version="Repo Atlas v2.7.0")
+parse.add_argument("--version", action="version", version="Repo Atlas v2.7.1")
 parse.add_argument("repo",type=Path)
 parse.add_argument("output",type=Path,nargs="?",help="Dedicated folder (default: <Git root>/tmp/repo-atlas/)")
 parse.add_argument("--frames",type=int,default=12,choices=range(2,33))

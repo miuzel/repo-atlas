@@ -216,3 +216,13 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 @media(max-width:580px){#legendDialog{padding:14px}.legend-items{grid-template-columns:1fr}}
 
 .legend-symbol.defect-mark{background:linear-gradient(131deg,#60736c 0 47%,#302029 48% 55%,#bd8560 56% 61%,#524345 62%)}
+
+.hover-file-head{display:flex;align-items:center;gap:7px;color:#e7f2f7;line-height:1.25}
+.hover-file-head svg{flex:none;width:19px;height:18px}
+.hover-dir{margin:3px 0 0;color:#9bb3c4;font-size:.72rem;line-height:1.25}
+.hover-description{margin:7px 0 0;padding-inline-start:8px;border-inline-start:2px solid #6db7b5;color:#d5e5ec;font-size:.82rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.hover-stats{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:7px;color:#c0d5e1;font-size:.73rem;font-variant-numeric:tabular-nums}
+.hover-stats:empty{display:none}
+.hover-stat{display:inline-flex;gap:4px;align-items:center;padding:1px 5px;border-radius:4px;background:#1a3040}
+.hover-stat>span[aria-hidden]{color:#86d1d0}
+.hover-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

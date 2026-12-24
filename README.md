@@ -1,4 +1,4 @@
-# Repo Atlas v2.7.0
+# Repo Atlas v2.7.1
 
 **See how an AI-built codebase came to be.**
 
@@ -9,6 +9,10 @@ Repo Atlas is an agent skill and a local Git visualization tool for people who w
 - Overlay feature clouds and inspect actual Goals from DSH Graph or OpenSpec. Search by title, identifier, version or state; follow attributable source files and commit evidence.
 - Open source navigation and project-specific file-header descriptions. Request a richer Goal ledger only when you need it.
 - Keep the map offline. No project dependencies are installed or executed, and no LLM calls are required by the deterministic collector or renderer.
+
+## New in v2.7.1
+
+File tooltips show the filename, directory, and any available header description from the selected snapshot. Icons summarize file metrics.
 
 ## New in v2.7.0
 

@@ -1,7 +1,7 @@
 ---
 name: repo-atlas
 metadata:
-  version: "2.7.0"
+  version: "2.7.1"
 description: Build or update a self-contained offline Goal evolution map and 3D code city from an existing Git repository. Use for 项目沿革、代码城市、需求追溯、热点和按需补充 Goal 账本. Reads DSH Graph and OpenSpec if present. No remote service needed.
 ---
 

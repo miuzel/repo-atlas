@@ -2086,10 +2086,42 @@ canvas.onpointerup=e=>{
 new ResizeObserver(paint).observe(canvas);
 const tip=$('hover');
 function activate(t){if(!t)return;if(t.zone){if(!land[t.lot].shown||districtPlan.has(land[t.lot].title)){stop();plot=t.lot;$('drawer').hidden=false;lotInfo();paint()}else center(t.zone,2.1);return}if(t.o?.files)return showIndex(t.o);if(t.drop)expanded=t.point.row.b;select(t.o||null,t.p||'',true)}
-function tooltip(x,y){const t=at(x,y);tip.hidden=!t;if(!t)return;
- const f=objects.find(f=>f.p===t.p);
- tip.textContent=t.drop?[t.o.id,t.o.title,beadData(t.o).note,t.entry.book].join(' · '):f?f.p+' · '+styles[f.role][0]+'（路径推断） · '+(f.n??'?')+' 行 · '+workLabel(f.work)+' · '+defectLabel(f.defects)+(showing()?' · '+(focusPath===f.p?rays.length+' 朵关联云 · 详情查证据':rays.find(r=>r.p===f.p)?.note||'点楼反查'):''):t.cloud?t.o.title+(focusPath&&rays.some(r=>r.row.b===t.o)?' · '+rays.find(r=>r.row.b===t.o).note:'')+' · '+cloudCount(t.o)+' 项需求 · 映射 '+items(t.o).length+' 条 · 点击追溯':t.o?.title||t.title;
- tip.style.left=clamp(x+10,0,W-tip.offsetWidth)+'px';tip.style.top=clamp(y+10,0,H-tip.offsetHeight)+'px'
+function hoverStat(icon,value,label){
+ return '<span class="hover-stat"><span aria-hidden="true">'+icon+'</span><span class="hover-sr">'+esc(label)+' </span>'+esc(value)+'</span>'
+}
+function fileTooltip(file){
+ const {p,n,role,work,defects}=file;
+ const slash=p.lastIndexOf('/');
+ const [kind,roof]=styles[role]||styles.at(-1);
+ const header=frame().headers?.[p]?.trim();
+ const links=showing()?cloudsFor(p).length:0;
+ const icon='<svg viewBox="0 0 24 22" aria-hidden="true"><path d="'+roof+'" fill="#316172" stroke="#b4e4eb" stroke-width="1.5"/></svg>';
+ return '<div class="hover-file-head">'+icon+'<strong>'+esc(p.slice(slash+1))+'</strong><span class="hover-sr">'+esc(kind)+'（路径推断）</span></div>'+
+  (slash>=0?'<div class="hover-dir">'+esc(p.slice(0,slash+1))+'</div>':'')+
+  (header?'<p class="hover-description">'+esc(header)+'</p>':'')+
+  '<div class="hover-stats">'+
+  (n==null?'':hoverStat('≡',n+' 行','物理行数'))+
+  (work.count==null?'':hoverStat('↻',work.count,'近 '+work.span+' 次第一父提交内的文件改动次数'))+
+  (defects.count==null?'':hoverStat('⚠',defects.count,'累计缺陷数'))+
+  (links?hoverStat('☁',links,'关联云数量'):'')+'</div>'
+}
+function tooltip(x,y){
+ const t=at(x,y);
+ tip.hidden=!t;
+ if(!t)return;
+ const file=objects.find(f=>f.p===t.p);
+ if(file){
+  const html=fileTooltip(file);
+  if(tip.innerHTML!==html)tip.innerHTML=html
+ }else{
+  const text=t.drop?[t.o.id,t.o.title,beadData(t.o).note,t.entry.book].join(' · '):t.cloud?
+   t.o.title+(focusPath&&rays.some(r=>r.row.b===t.o)?' · '+rays.find(r=>r.row.b===t.o).note:'')+
+   ' · '+cloudCount(t.o)+' 项需求 · 映射 '+items(t.o).length+' 条 · 点击追溯':t.o?.title||t.title;
+  if(tip.firstElementChild||tip.textContent!==text)tip.textContent=text
+ }
+ tip.style.left=clamp(x+12,0,W-tip.offsetWidth)+'px';
+ const below=y+14,above=y-tip.offsetHeight-10;
+ tip.style.top=clamp(below+tip.offsetHeight<=H||above<0?below:above,0,Math.max(0,H-tip.offsetHeight))+'px'
 }
 initFind();
 syncScenery();
