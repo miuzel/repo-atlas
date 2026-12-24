@@ -1,4 +1,4 @@
-# Repo Atlas
+# Repo Atlas v2.6.7
 
 **See how an AI-built codebase came to be.**
 
@@ -19,10 +19,12 @@ git clone https://github.com/miuzel/repo-atlas.git
 cd repo-atlas
 python3 -m venv ~/.venvs/repo-atlas
 ~/.venvs/repo-atlas/bin/python -m pip install -r requirements.txt
-~/.venvs/repo-atlas/bin/python -I scripts/atlas.py /path/to/project ~/maps/my-project
+~/.venvs/repo-atlas/bin/python -I scripts/atlas.py /path/to/project
 ```
 
-Open `~/maps/my-project/atlas.html` in your browser. Keep the generated folder for later updates. Use separate output directories for different repositories.
+Open `tmp/repo-atlas/atlas.html` under the target Git root. Keep the folder for updates. If Git does not ignore this folder, the CLI warns you. Keep private maps out of commits. Repo Atlas leaves ignore rules unchanged.
+
+To use a dedicated folder inside or outside the repository, supply it as the second argument on every run, including updates to old caches. For example, `python3 -I scripts/atlas.py /path/to/project ~/maps/my-project --render` refreshes an existing map there. Use a separate folder per project.
 
 ## Install as an agent skill
 
@@ -34,13 +36,13 @@ Try: **“Use Repo Atlas to map this repository. Extract the core capability blo
 
 ```sh
 # Re-render existing facts and user-edited mainline.yaml
-python3 -I scripts/atlas.py /path/to/project ~/maps/my-project --render
+python3 -I scripts/atlas.py /path/to/project --render
 
 # Refresh latest snapshot file-header descriptions
-python3 -I scripts/atlas.py /path/to/project ~/maps/my-project --headers-only
+python3 -I scripts/atlas.py /path/to/project --headers-only
 
 # Prepare an on-demand ledger template for a real Goal ID
-python3 -I scripts/atlas.py /path/to/project ~/maps/my-project --render --ledger g-001
+python3 -I scripts/atlas.py /path/to/project --render --ledger g-001
 ```
 
 Use the environment where PyYAML is installed. See [usage and schema](references/usage.md) and [layout and classification](references/layout.md) for details.

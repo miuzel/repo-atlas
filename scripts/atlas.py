@@ -9,8 +9,9 @@ import rust, dsh, headers
 
 base=Path(__file__).resolve().parents[1]
 parse=argparse.ArgumentParser(description=__doc__)
+parse.add_argument("--version", action="version", version="Repo Atlas v2.6.7")
 parse.add_argument("repo",type=Path)
-parse.add_argument("output",type=Path)
+parse.add_argument("output",type=Path,nargs="?",help="Dedicated folder (default: <Git root>/tmp/repo-atlas/)")
 parse.add_argument("--frames",type=int,default=12,choices=range(2,33))
 parse.add_argument("--files",type=int,default=1800)
 parse.add_argument("--window",type=int,default=160)
@@ -22,25 +23,63 @@ parse.add_argument("--headers-only",action="store_true",help="Refresh only lates
 opt=parse.parse_args()
 if opt.headers_only and opt.render:parse.error("Use --headers-only without --render")
 root=opt.repo.resolve()
-out=opt.output.resolve()
 def git(*args):
     return subprocess.check_output(["git","--no-pager","-c","core.fsmonitor=false","-C",str(root),*args])
 def txt(*args):return git(*args).decode("utf-8","replace")
-if not opt.render:
+def slug(key):return hashlib.sha256(key.encode()).hexdigest()[:16]
+# Anchor the default at the worktree root even when called from a subdirectory.
+# Explicit offline renders still work with a cache and no source checkout.
+def worktree(path):
+    return next((p for p in (path,*path.parents) if (p/".git").exists()),None)
+
+if not opt.render or not opt.output or worktree(root):
     root=Path(txt("rev-parse","--show-toplevel").strip()).resolve()
-if root==out or root in out.parents or base==out or base in out.parents:
-    raise SystemExit("Choose a separate output folder outside repository and skill")
+out=(opt.output or root/"tmp"/"repo-atlas").resolve()
+if not opt.output and not out.is_relative_to(root):
+    raise SystemExit("Default tmp points outside the workspace. Choose an explicit output directory.")
+owner=worktree(out)
+if out in (root,base,owner) or any(p.lower()==".git" for p in out.parts):
+    raise SystemExit("Choose a dedicated output directory, not a project root or Git metadata")
+if (root/".git").exists():
+    for flag in ("--absolute-git-dir","--git-common-dir"):
+        if out.is_relative_to(Path(txt("rev-parse","--path-format=absolute",flag).strip()).resolve()):
+            raise SystemExit("Refusing output inside Git metadata")
 if opt.files<1 or opt.window<1:raise SystemExit("Positive limits required")
-out.mkdir(parents=True,exist_ok=True)
-if any(p.is_symlink() for p in out.iterdir()):raise SystemExit("Refusing linked output entries")
 facts=out/"facts.json"
-if not facts.exists() and any(out.iterdir()):raise SystemExit("Use an empty output folder")
+if out.exists() and any(p.is_symlink() for p in out.iterdir()):
+    raise SystemExit("Refusing linked output entries")
+# Check the index before writing any generated file, including locally deleted paths.
+if owner:
+    names=["atlas.html"]
+    if not opt.render:names+=["facts.json","header-profile.json"]
+    if not (opt.render or opt.headers_only):names+=["candidates.yaml","overview.txt"]
+    if opt.ledger:names.append("ledgers/"+slug(opt.ledger)+".yaml")
+    paths=[(out/f).relative_to(owner).as_posix() for f in names]
+    if subprocess.check_output(["git","--literal-pathspecs","-c","core.fsmonitor=false","-C",str(owner),"ls-files","-z","--",*paths]):
+        raise SystemExit("Output would overwrite tracked files. Choose another directory.")
+if facts.exists():
+    try:
+        cached=json.loads(facts.read_text(encoding="utf8"))
+        saved=cached["frames"][-1]["sha"]
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}",saved):raise ValueError
+    except (KeyError,ValueError,TypeError,IndexError):
+        raise SystemExit("Unrecognized facts.json. Choose a dedicated Repo Atlas directory.")
+    if (root/".git").exists() and subprocess.run(
+            ["git","-C",str(root),"cat-file","-e",saved+"^{commit}"],
+            env=dict(os.environ,GIT_NO_LAZY_FETCH="1"),stderr=subprocess.DEVNULL).returncode:
+        raise SystemExit("Cached snapshot not found in this repository. Check the project or use another output directory.")
+elif opt.render or opt.headers_only:
+    raise SystemExit("Missing facts.json. Supply your existing output directory or collect first.")
+elif out.exists() and any(out.iterdir()):
+    raise SystemExit("Use an empty directory for the first collection")
+if not opt.output and subprocess.run(["git","-C",str(root),"check-ignore","-q","--","tmp/repo-atlas/"]).returncode:
+    print("Note: tmp/repo-atlas/ is not ignored by Git. Keep private map files out of commits.",file=sys.stderr)
+out.mkdir(parents=True,exist_ok=True)
 def write(path,data):
     tmp=path.with_suffix(path.suffix+".new")
     with tmp.open("x",encoding="utf8") as f:f.write(data)
     tmp.replace(path)
 def yamlfile(p):return yaml.safe_load(p.read_text(encoding="utf-8-sig")) or {}
-def slug(key):return hashlib.sha256(key.encode()).hexdigest()[:16]
 def head(text,default):
     m=re.search(r"(?m)^#{1,2}\s+(.+)",text)
     return (m[1].strip() if m else default)[:140]
@@ -145,7 +184,7 @@ def root_labels():
     return extra if isinstance(extra,list) else []
 
 def refresh_headers():
-    d=json.loads(facts.read_text(encoding='utf8'))
+    d=cached
     frame=d['frames'][-1];sha=frame['sha']
     if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}',sha):raise SystemExit('Invalid snapshot SHA')
     # Only exact paths already present in the saved snapshot, regular blobs only.
@@ -259,10 +298,10 @@ def skeleton(d):
     else:labels={x:[p for p in pool if group(p)==x] for x in groups}
     return {"blocks":[dict(id="b-"+slug(k)[:8],title=k,paths=paths,goals=[],basis="inferred",evidence=paths[:2],links=[]) for k,paths in labels.items()]}
 if opt.headers_only:d=refresh_headers()
-elif opt.render:d=json.loads(facts.read_text(encoding="utf8"))
+elif opt.render:d=cached
 else:
     d=collect()
-    if facts.exists() and json.loads(facts.read_text(encoding="utf8"))["name"]!=d["name"]:raise SystemExit("Use a different output directory for this repository")
+    if facts.exists() and cached["name"]!=d["name"]:raise SystemExit("Use a different output directory for this repository")
     ds=[g for g in d["goals"] if g["kind"].startswith("DSH")]
     if ds:
         print("DSH",len(ds),"title",sum(any(r["source"]=="Git" for r in g["proof"]) for g in ds),

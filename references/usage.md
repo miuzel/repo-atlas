@@ -8,13 +8,15 @@ Linux 或 WSL
 
     python3 -m venv ~/atlas-env
     ~/atlas-env/bin/python -m pip install "PyYAML>=6,<7"
-    ~/atlas-env/bin/python -I scripts/atlas.py "/path/to/project" "$HOME/maps/demo"
+    ~/atlas-env/bin/python -I scripts/atlas.py "/path/to/project"
 
 Windows PowerShell
 
     py -3 -m venv "$HOME\atlas-env"
     & "$HOME\atlas-env\Scripts\python.exe" -m pip install "PyYAML>=6,<7"
-    & "$HOME\atlas-env\Scripts\python.exe" -I scripts\atlas.py "D:\src\project" "$HOME\maps\demo"
+    & "$HOME\atlas-env\Scripts\python.exe" -I scripts\atlas.py "D:\src\project"
+
+默认输出到目标 Git 仓库根目录下的 `tmp/repo-atlas/`，从子目录调用也一样。如果 Git 未忽略该目录，脚本会提示避免提交私有地图，不会修改 .gitignore。需要其他位置时在仓库参数后追加专用目录，仓库内外均可。首次使用空目录，后续所有命令继续使用同一路径。已有缓存可直接用 `python3 -I scripts/atlas.py /path/to/project "$HOME/maps/demo" --render`。每个项目单独存放，避开仓库根、Git 元数据和已跟踪的输出文件。
 
 只在 Linux 验证。WSL 请使用 Linux 路径如 /mnt/d/src/project。双击输出目录中的 atlas.html。网页没有外部库和网络请求。保留整个输出目录用于刷新。默认包含路径、提交标题、需求标题和已填写账本，分享前检查敏感信息。
 

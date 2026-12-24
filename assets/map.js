@@ -1173,7 +1173,7 @@ const depth=o=>o.x*sin+o.y*cos;
 const face=(o,z=0,m=1)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>screen(o.x+u*o.w*m/2,o.y+v*o.h*m/2,z));
 const narrow=()=>canvas.clientWidth<560&&canvas.clientHeight>canvas.clientWidth;
 function home(c,isCode){
- Object.assign(c,{target:null,zoom:1,angle:-.28,elev:isCode?.84:.92,pan:false,flat:false});
+ Object.assign(c,{target:null,zoom:1,angle:-.28,elev:isCode?.84:.92,scenic:false,pan:false,flat:false});
 }
 cameras.forEach((c,i)=>home(c,i===1));
 function resetCamera(){const flat=cam().flat;home(cam(),code);cam().flat=flat;paint()}
@@ -1189,20 +1189,27 @@ function setup(){
  fx.setTransform(dpr,0,0,dpr,0,0);
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  const c=cam();
+ // Use a lower orbit and an elevated world focus for the city panorama.
+ // Freeze that basis once the user moves, even if the backdrop is toggled.
+ if(code&&!c.target&&c.zoom===1&&c.angle===-.28&&c.elev===(c.scenic ? .385 : .84)){
+  c.scenic=!narrow()&&!showing()&&scenery.value!=='off';
+  c.elev=c.scenic ? .385 : .84
+ }
  basis(c);
  const [width,height]=rgMode?(narrow()?[430,600]:[745,420]):narrow()?[620,790]:[930,565];
  const fitAngle=c.flat?0:code?.28:.24;
  const u=Math.abs(Math.cos(fitAngle)),v=Math.abs(Math.sin(fitAngle));
  const planKey=[W,manualPage,c.zoom>=1.6,showing()].join('/');
  if(cloudKey!==planKey){planClouds();cloudKey=planKey}
- const base=!code?Math.min((W-45)/(narrow()?775:1075),(H-70)/640):showing()?Math.min((W-46)/(narrow()?806:1040),(H-62)/(narrow()?673:627)):Math.min((W-26)/(width*u+height*v),(H-72)/((width*v+height*u)*(c.flat?1:code?.75:.78)+(c.flat?0:46)));
+ const base=!code?Math.min((W-45)/(narrow()?775:1075),(H-70)/640):showing()?Math.min((W-46)/(narrow()?806:1040),(H-62)/(narrow()?673:627)):Math.min((W-26)/(width*u+height*v),(H-72)/((width*v+height*u)*(c.flat?1:c.scenic ? .59 : .75)+(c.flat?0:46)));
  c.unit=Math.max(.08,base);
  aim(c);
  hitAreas=[];labels=[];viewBoxes=[];
  $('flat').classList.toggle('active',c.flat);$('orbit').classList.toggle('active',!c.flat);
  $('pan').hidden=c.flat;$('pan').textContent=c.pan?'平移':'旋转';$('pan').classList.toggle('active',c.pan);
  $('scale').textContent=Math.round(c.zoom*100)+'%';
- if(showing()&&onlyGit&&!focusPath)$('hint').textContent='点击云查看对应的历史证据';if(showing()&&!onlyGit&&cam().zoom>=1.6&&cloudRows.length===0)$('hint').textContent='平移定位云团';if(!showing())$('hint').textContent=(narrow()?'捏合缩放':'滚轮缩放')+' · 拖动'+(c.flat||c.pan?'平移':'旋转')+' · '+(code?'点文件查 Goal':'点功能块看需求与证据')
+ if(showing()&&onlyGit&&!focusPath)$('hint').textContent='点击云查看对应的历史证据';if(showing()&&!onlyGit&&cam().zoom>=1.6&&cloudRows.length===0)$('hint').textContent='平移定位云团';if(!showing())$('hint').textContent=(narrow()?'捏合缩放':'滚轮缩放')+' · 拖动'+(c.flat||c.pan?'平移':'旋转')+' · '+(code?'点文件查 Goal':'点功能块看需求与证据');
+ if(!showing()&&(selected||focusPath))$('hint').textContent='点空白处或按 Esc 取消选择'
 }
 function drawPath(pts,fill,line,width=1,close=true){
  ctx.beginPath();for(let i=0;i<pts.length;i++)i?ctx.lineTo(...pts[i]):ctx.moveTo(...pts[i]);if(close)ctx.closePath();
@@ -1214,7 +1221,14 @@ function circle([x,y],r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fi
 // Decorative only. Cache separately from the picking surface and the Git clock.
 const scenery=$('scenery'),backdrop=document.createElement('canvas');
 let skyKey='',clockTick;
-scenery.onchange=()=>{clearInterval(clockTick);if(scenery.value==='local')clockTick=setInterval(paint,60000);paint()};
+function syncScenery(){
+ clearInterval(clockTick);
+ if(scenery.value==='local')clockTick=setInterval(()=>{
+  if(!document.hidden&&!cam().flat)paint()
+ },60000);
+ paint()
+}
+scenery.onchange=syncScenery;
 function atmosphere(){
  const c=cam(),mode=scenery.value;
  scenery.disabled=c.flat;
@@ -1406,7 +1420,7 @@ function basis(c){
  cos=Math.cos(a);sin=Math.sin(a);tilt=c.flat?1:Math.sin(e);lift=c.flat?0:Math.cos(e)
 }
 function targetOf(c){
- return c.target||{x:0,y:0,z:!code?286:showing()?132:0}
+ return c.target||{x:0,y:0,z:!code?286:showing()?132:c.scenic?136:0}
 }
 function aim(c){
  const t=targetOf(c);
@@ -1481,11 +1495,23 @@ $('plus').onclick=()=>zoomBy(1.4);$('minus').onclick=()=>zoomBy(1/1.4);
 canvas.onwheel=e=>{e.preventDefault();simplify();
  zoomBy(Math.exp(-clamp(e.deltaY,-220,220)*.0025),e.offsetX,e.offsetY)};
 // The first click may open the drawer, resizing the map before click two.
+function deselect(){
+ if(!selected&&!focusPath&&plot==null)return;
+ pendingFocus=null;firstAnchor=null;tip.hidden=true;
+ if(restoreMap)Object.assign(restoreMap,{selected:null,focusPath:'',expanded:null,drawer:true});
+ hide();select(null,'',false)
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||pointers.size)return;
+ if(e.target.closest('dialog,input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;
+ if(!$('matches').hidden){$('matches').hidden=true;return}
+ deselect()
+});
 let firstAnchor;
 canvas.onclick=e=>{
  if(moved||e.detail===2)return;
  const hit=at(e.offsetX,e.offsetY);
- firstAnchor=anchor(hit);activate(hit)
+ firstAnchor=anchor(hit);if(hit)activate(hit);else if(e.button===0)deselect()
 };
 canvas.ondblclick=e=>{
  if(moved)return;
@@ -1526,7 +1552,9 @@ canvas.onpointerleave=()=>tip.hidden=true;
 canvas.onpointercancel=e=>pointers.delete(e.pointerId);
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerup=e=>{
+ const press=pointers.get(e.pointerId);
  pointers.delete(e.pointerId);canvas.style.cursor='grab';
+ if(press&&Math.hypot(e.offsetX-press.startX,e.offsetY-press.startY)>=4)moved=true;
  if(moved)firstAnchor=null
 };
 new ResizeObserver(paint).observe(canvas);
@@ -1538,6 +1566,7 @@ function tooltip(x,y){const t=at(x,y);tip.hidden=!t;if(!t)return;
  tip.style.left=clamp(x+10,0,W-tip.offsetWidth)+'px';tip.style.top=clamp(y+10,0,H-tip.offsetHeight)+'px'
 }
 initFind();
+syncScenery();
 $('brandName').textContent=A.name;
 ids.forEach((o,i)=>$('goal').add(new Option((o.files?'能力 · ':o.id+' · ')+o.title,i)));
 $('goal').onchange=e=>{const o=ids[e.target.value];if(o?.files)return showIndex(o);if(o&&entryFor.has(o))return locate(entryFor.get(o));select(o||null,'',!!o)};
