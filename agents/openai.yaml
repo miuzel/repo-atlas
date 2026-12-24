@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Atlas"
+  short_description: "生成离线目标演化地图与 3D 代码城市，按需追溯需求和实现证据"
+  default_prompt: "Use $repo-atlas to generate a local offline evolution map for my Git repository."

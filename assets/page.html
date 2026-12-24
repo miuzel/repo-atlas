@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repo Atlas · 演化地图</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><style>/*STYLE*/</style></head><body>
+<header><div class="brand"><b id="brandName"></b></div><nav><button id="code">代码城市</button><button id="global">Goal 群</button></nav><div class="skyMenu"><select id="scenery" aria-label="远景环境（仅 3D，与 Git 时间无关）" title="装饰远景 · 本机时间独立于 Git 历史"><option value="off">远景 · 关</option><option value="local">本机时间</option><option value="11">远景 · 日</option><option value="18">远景 · 暮</option><option value="22">远景 · 夜</option></select><button id="help">?</button></div></header>
+<div class="tools"><select id="goal" aria-label="能力或需求"><option value="">全部能力与需求</option></select>
+<div id="codeTools" hidden><input id="query" type="search" placeholder="筛选文件路径"><select id="metric" aria-label="指标"><option value="freq">近期改动</option><option value="size">行数</option><option value="in">被引用数</option></select><button id="hot">大且常改</button></div>
+<div id="layers" aria-label="图层"><button id="references" aria-pressed="true" title="静态代码引用 · 放大或点楼查看文件边">代码引用</button><button id="cloud" aria-pressed="false">☁ 功能云</button><button id="lamps" title="按所选 Git 帧的近期改动显示暖窗，独立于远景时间" aria-pressed="true">活动灯</button><button id="pages" aria-label="下一组云" hidden></button></div><button id="findGoal">Goal 索引</button><button id="clear">清除</button><button id="toggle">详情</button></div>
+<main>
+<section id="scene">
+<div id="finder" hidden>
+<input type="search" id="findText" placeholder="查 Goal · 标题 / ID / 版本" aria-label="地图搜索 Goal">
+<select id="scope" aria-label="聚焦功能云"><option value="">全部云</option><option value="@none">无云映射</option></select>
+<select id="findState" aria-label="文档状态"><option value="">全部状态</option></select>
+<select id="signal" aria-label="关联证据"><option value="">全部证据</option><option value="pin">主线列入</option><option value="wide">主链路径 ≥ 2</option></select>
+<button id="matchCount"></button><button id="resetFind">清空检索</button><small id="density"></small>
+<div id="matches" hidden></div></div>
+<div id="legend"></div>
+<div id="treeBar" hidden></div>
+<section id="streets" hidden></section><div id="viewport">
+<canvas id="map" tabindex="0" aria-label="可交互地图，方向键平移，加减缩放，R 旋转。详情面板也可按名称浏览。"></canvas><canvas id="effects" aria-hidden="true"></canvas>
+<div id="camera"><div class="switch"><button id="flat">2D</button><button id="orbit">3D</button></div>
+<button id="pan" title="切换拖动模式">旋转</button><button id="full" title="恢复全景" aria-label="恢复全景">全景</button><button id="showKey" aria-expanded="true" aria-controls="legend">图例</button></div>
+<div id="zoom"><button id="plus" aria-label="放大">＋</button><small id="scale"></small><button id="minus" aria-label="缩小">−</button></div>
+<div id="hover" hidden></div>
+<div id="hint"></div>
+</div>
+<div id="change" aria-live="polite"></div><div id="timeline">
+<div class="strip"><button id="prev" aria-label="上一步">‹</button><button id="play">播放</button><button id="next" aria-label="下一步">›</button>
+<button id="milestone"></button><a id="commitlink" target="_blank" rel="noreferrer"></a><small id="date"></small><button id="latest">最新</button></div>
+<div id="rail"><div id="marks"></div><input id="range" type="range" min="0" aria-label="变更时间线"></div>
+<div id="ticks"></div></div>
+<div id="fixed" hidden></div>
+</section>
+<aside id="drawer" hidden><div id="drawerTop"><div id="tabs"></div><button id="close" aria-label="收起详情">×</button></div><div id="content"></div></aside>
+</main>
+<dialog id="sourceBox">
+<form method="dialog"><button style="float:right" aria-label="关闭源码导航">×</button></form>
+<h3 id="sourceTitle"></h3><p id="sourcePath"></p>
+<div class="srcLinks"><a id="webFile" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">查看历史文件 ↗</a><a id="webCommit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">查看提交 ↗</a></div>
+<p id="shaValue"></p>
+<div class="srcLinks"><button id="copyPath">复制路径</button><button id="copySHA">复制 SHA</button><button id="copyShow">复制 git show</button></div>
+<textarea id="cmd" readonly rows="2" aria-label="只读命令或复制内容"></textarea><small id="srcResult" role="status"></small>
+<section id="localBox">
+<h4>当前工作树 · 可能与快照不同</h4>
+<select id="ide" aria-label="编辑器"><option value="vscode">VS Code</option><option value="vscode-insiders">VS Code Insiders</option><option value="wsl">VS Code · WSL</option></select>
+<input id="distro" aria-label="WSL 发行版" placeholder="例如 Ubuntu" hidden>
+<input id="rootPath" aria-label="本机仓库绝对路径" placeholder="仓库根目录，如 D:\\repo 或 /home/me/repo">
+<a id="localFile" hidden>在编辑器中打开工作树 ↗</a><small id="localNote"></small>
+</section>
+</dialog>
+<script type="application/json" id="payload">/*DATA*/</script><script>/*JS*/</script></body></html>

@@ -1,0 +1,16 @@
+# ID 由脚本生成。未知留 null。字符串可用 | 编写多行。
+basis: null  # 明确要求 / 历史推断 / 未知
+intent: null
+before: null
+actual: null
+extras: null  # 未核对。确认无补充才用 []。有补充时将本行换为以下结构
+# extras:
+#   - what: |
+#       具体做了什么
+#     origin: 未知  # 负责人要求 / AI 补充 / 历史推断 / 未知
+#     kind: 用户流程防御  # 内部技术防护 / 开发测试治理 / 架构 / 附加能力
+#     why: null
+#     without: null
+#     evidence: null
+tests: null  # 写出断言锁定的输入、结果和源码行。说明是否执行。
+evidence: null  # 文档路径、提交或 SHA:path#L行号。勿写密钥。
