@@ -1,4 +1,4 @@
-# Repo Atlas v2.6.7
+# Repo Atlas v2.7.0
 
 **See how an AI-built codebase came to be.**
 
@@ -9,6 +9,13 @@ Repo Atlas is an agent skill and a local Git visualization tool for people who w
 - Overlay feature clouds and inspect actual Goals from DSH Graph or OpenSpec. Search by title, identifier, version or state; follow attributable source files and commit evidence.
 - Open source navigation and project-specific file-header descriptions. Request a richer Goal ledger only when you need it.
 - Keep the map offline. No project dependencies are installed or executed, and no LLM calls are required by the deterministic collector or renderer.
+
+## New in v2.7.0
+
+- Navigate the 3D city with held WASD keys and hold Space to pan by dragging. Explore islands, streets, bridges and landscaped plots.
+- Use an optional `city_plan` to size and group districts from project evidence. Review the reasons and sources in district details.
+- Follow deduplicated Goal droplets and gradient relation bands. Unrelated buildings dim and stop intercepting clicks.
+- Add optional, sourced defect records to show façade wear and small sparks. Browse the visual key on demand and use roof filters directly above the map.
 
 ## Quick start
 

@@ -9,7 +9,7 @@ import rust, dsh, headers
 
 base=Path(__file__).resolve().parents[1]
 parse=argparse.ArgumentParser(description=__doc__)
-parse.add_argument("--version", action="version", version="Repo Atlas v2.6.7")
+parse.add_argument("--version", action="version", version="Repo Atlas v2.7.0")
 parse.add_argument("repo",type=Path)
 parse.add_argument("output",type=Path,nargs="?",help="Dedicated folder (default: <Git root>/tmp/repo-atlas/)")
 parse.add_argument("--frames",type=int,default=12,choices=range(2,33))
@@ -320,6 +320,39 @@ districts=layout.get("districts",[])
 if not isinstance(districts,list) or not all(isinstance(v,str) and v.endswith("/") for v in districts):
     raise SystemExit("districts must be a list of directory prefixes ending in /")
 d["districts"]=sorted(set(districts),key=lambda s:(-len(s),s))
+city_plan=layout.get("city_plan",{})
+if not isinstance(city_plan,dict) or len(city_plan)>11:
+    raise SystemExit("city_plan must map up to 11 directory names to layout entries")
+for district,entry in city_plan.items():
+    if (not isinstance(district,str) or not district.strip() or not isinstance(entry,dict)
+            or entry.get("role") not in ("core","support","peripheral")
+            or entry.get("island","auto") not in ("center","west","east","auto")
+            or not isinstance(entry.get("reason"),str) or not entry["reason"].strip()
+            or not isinstance(entry.get("evidence"),list) or not entry["evidence"]
+            or not all(isinstance(ref,str) and ref.strip() for ref in entry["evidence"])):
+        raise SystemExit("Each city_plan entry needs a directory, role, reason and evidence list. Island is optional.")
+d["cityPlan"]=city_plan
+# A snapshot anchors when a record was available, independently of its defect status.
+snapshots={f["sha"]:i for i,f in enumerate(d["frames"])}
+def defect_rows(key,with_id):
+    entries=layout.get(key,[])
+    if not isinstance(entries,list):raise SystemExit(f"{key} must be a list")
+    rows=[]
+    seen=set()
+    for entry in entries:
+        fields=("path","snapshot","evidence",*(("id",) if with_id else ()))
+        if not isinstance(entry,dict) or any(not isinstance(entry.get(k),str) or not entry[k].strip() for k in fields):
+            raise SystemExit(f"{key} entries require "+", ".join(fields))
+        p,sha=entry["path"],entry["snapshot"]
+        if sha not in snapshots or p not in d["frames"][snapshots[sha]]["rows"]:
+            raise SystemExit(f"{key}: path must exist in the specified sampled snapshot: {p}")
+        identity=(p,entry.get("id",sha))
+        if identity in seen:raise SystemExit(f"{key}: duplicate entry for {p}")
+        seen.add(identity)
+        rows.append({**{k:entry[k] for k in fields},"at":snapshots[sha]})
+    return rows
+d["defects"]=defect_rows("defects",True)
+d["defectReviews"]=defect_rows("defect_reviews",False)
 # Reclassify older caches in memory. No edits to source facts or user ledgers.
 def structured(g):
     k=str(g.get("id",""))

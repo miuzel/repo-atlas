@@ -18,7 +18,7 @@ nav{position:absolute;left:50%;transform:translateX(-50%)}nav button{padding:6px
 #toggle{margin-left:auto}#query{width:156px}#codeTools{flex-wrap:wrap}
 main,#scene,#viewport,#drawer{min-height:0;min-width:0;flex:1;position:relative;display:flex}
 #scene,#drawer{flex-direction:column}#scene{background:radial-gradient(ellipse at 48% 46%,#142a38 0%,#0c1826 60%,#0a1320 95%)}
-#legend{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;padding:14px 20px 2px;font-size:.8125rem;color:#bbcbd8}
+
 .key{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--t);box-shadow:0 0 8px color-mix(in srgb,var(--t) 20%,transparent)}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
@@ -63,13 +63,13 @@ dialog::backdrop{background:#010610ad}#search{width:100%;margin:10px 0}.historyr
 @media(max-width:680px){
 header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{width:23px}nav{position:static;transform:none}nav button{padding:4px 7px}header button{font-size:.8125rem}.right{gap:3px}#history{padding:3px}#help{height:25px;width:25px}
 .tools{padding:7px 10px;min-height:0}.tools>*{max-width:100%}#goal{flex:1;max-width:none}#behaviorTools{order:5;width:100%}#behaviorTools select{flex:1}.tools :is(button,select,input){font-size:.8125rem;height:32px;padding-block:3px}#codeTools{display:grid;grid-template-columns:1fr 1fr 1fr}#query{grid-column:span 2;width:100%}
-#legend{gap:3px 10px;padding:8px 10px 0;font-size:.75rem}#camera{left:10px;top:6px}#camera button{font-size:.8125rem;padding:3px 7px}#zoom{bottom:6px;right:8px}#hint{bottom:7px;left:10px;font-size:.75rem}
+#camera{left:10px;top:6px}#camera button{font-size:.8125rem;padding:3px 7px}#zoom{bottom:6px;right:8px}#hint{bottom:7px;left:10px;font-size:.75rem}
 #drawer{height:74%;width:100%;top:auto;border:1px solid #34495e;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px #040a1377}#content{padding:14px 16px}#tabs button{height:42px}
 #timeline,#fixed{padding:8px 10px}.strip{gap:5px;flex-wrap:wrap}.strip button{padding:3px 7px}
 #milestone{flex:1;font-size:.8125rem}#date{order:8;width:100%;font-size:.75rem}#commitlink{display:none}#ticks button{font-size:.75rem}#ticks button:nth-child(2n):not(:last-child){display:none}
 #rail{margin:0;height:22px}#fixed{font-size:.75rem;gap:3px} .historyrow{grid-template-columns:90px 1fr 80px}.subject{grid-row:2;grid-column:span 3}
 }
-@media(max-height:590px){#legend,#hint,#ticks{display:none}#timeline{padding-block:5px}header{height:49px}#drawer{height:100%}}
+@media(max-height:590px){#hint,#ticks{display:none}#timeline{padding-block:5px}header{height:49px}#drawer{height:100%}}
 @media(max-width:380px){.brand b{display:none}}
 
 
@@ -89,7 +89,7 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 #guideKey{color:#83dfce}
 .eKey{color:#9ddbff}
 #lens{color:#86ead4;border-color:#30635f;background-color:#143134}
-#legend{gap:5px 13px;padding-top:10px}
+
 #timeline{padding-block:8px}
 #rgTools button.active{color:var(--a)}
 #rgTools{flex-wrap:wrap}
@@ -103,8 +103,8 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 }
 @media(max-width:680px){
 .brand b{display:none}header nav button{font-size:.8125rem;padding-inline:6px}
-#legend{font-size:.75rem;gap:3px 9px;padding-top:6px}
-#legend svg{width:15px;height:15px}
+
+
 #guideKey{width:100%;font-size:.75rem}
 #change{padding:6px 10px;font-size:.8125rem;line-height:1.4}
 #change b{padding:3px 5px}#change span{flex:1}
@@ -118,7 +118,7 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 #camera>button{height:30px}
 #drawer{height:85%}
 }
-@media(max-height:740px) and (max-width:680px){#ticks,.eKey,#hint{display:none}#change small{width:auto}#legend{padding-top:3px}#change{font-size:.75rem}}
+@media(max-height:740px) and (max-width:680px){#ticks,.eKey,#hint{display:none}#change small{width:auto}#change{font-size:.75rem}}
 @media(max-height:590px){#change{padding:4px 8px}#drawer{height:100%}}
 @media(max-width:380px){header .brand{display:none}#behaviorTools select{padding-left:4px;padding-right:20px}.tools{gap:4px}#rgTools{width:100%;flex-basis:100%}}
 
@@ -127,7 +127,7 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 #change b{font-variant-numeric:tabular-nums}
 @media(max-width:680px){
  #change{min-height:78px;align-content:center}#change b{font-size:.75rem}#change span{line-height:1.45}
- #legend{min-height:48px}
+
 }
 @media(max-height:600px){#change{min-height:0}#change small{display:none}}
 
@@ -137,10 +137,10 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 #hint{bottom:8px;left:10px;font-size:12px}
 #change{min-height:0}#change span{overflow-wrap:anywhere}
 @media(max-width:680px){header .brand{display:none}#codeTools{display:flex;flex-wrap:nowrap}#codeTools>*{min-width:0}#change small{display:none}}
-#layers{border-left:1px solid var(--line);padding-left:8px}
+#layers{display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:8px}
 #clear{background:none}
 #cloud.active{box-shadow:0 0 15px #70dbe621}
-@media(max-width:680px){#codeTools{order:6;width:100%}#query{flex:1}#goal{width:0;min-width:66px}#layers{border:0;padding:0}#legend{min-height:0;line-height:1.4}#clear,#cloud,#toggle{padding-inline:6px}#change span{max-height:42px;overflow:hidden}}
+@media(max-width:680px){#codeTools{order:6;width:100%}#query{flex:1}#goal{width:0;min-width:66px}#layers{border:0;padding:0}#clear,#cloud,#toggle{padding-inline:6px}#change span{max-height:42px;overflow:hidden}}
 #findGoal,#copyGoal{color:#93f2d9;background:#153637;border-color:#286155}
 #records h3{margin:16px 0 8px}#total{font:12px system-ui;color:var(--soft)}
 #records h4{font-size:13px;font-weight:500;color:#acbfd0;margin:15px 0 4px}
@@ -162,9 +162,9 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 @media(max-width:380px){header nav button{padding:5px 4px;font-size:12px}header{padding-inline:5px}}
 
 #effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#legend[hidden]{display:none!important}#legend:not([hidden]){display:flex;max-height:18vh;overflow:auto}
+
 .roofs,.roofs span{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.roofs{gap:5px 13px;font-size:12px;color:#b4cdda}
-#legend .roofs svg{width:21px;height:20px}
+#roofControls svg{width:21px;height:20px}
 #camera #showKey[aria-expanded=true]{color:#8de6d8}
 @media(max-width:440px){#camera{gap:3px;flex-wrap:wrap;max-width:92%}.roofs{gap:3px 8px}}
 #finder:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:5px;position:relative;padding:5px 16px;background:#101f2caf;z-index:4}
@@ -184,7 +184,35 @@ header{height:52px;padding:0 10px}.brand{font-size:.875rem;gap:4px}.brand svg{wi
 #sourceBox small{display:block;margin-top:8px;color:#b3c8d6}
 .srcLinks{display:flex;gap:8px;flex-wrap:wrap}
 #sourceBox [hidden]{display:none!important}
-#legend .roofs button{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;height:27px;font-size:12px;color:#bee4ec;background:#132736;border:1px solid #35515f;border-radius:6px}
-#legend .roofs button[aria-pressed=false]{opacity:.6;text-decoration:line-through;background:#0a1420;border-style:dashed}
-#legend .roofs button:focus-visible{outline:2px solid #81d9d5}
-#legend .roofs button:hover{border-color:#83c9d4}
+#roofControls button{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;height:27px;font-size:12px;color:#bee4ec;background:#132736;border:1px solid #35515f;border-radius:6px}
+#roofControls button[aria-pressed=false]{opacity:.6;text-decoration:line-through;background:#0a1420;border-style:dashed}
+#roofControls button:focus-visible{outline:2px solid #81d9d5}
+#roofControls button:hover{border-color:#83c9d4}
+
+/* On-demand map key */
+#legendDialog{box-sizing:border-box;width:min(780px,calc(100% - 24px));max-height:85dvh}
+.legend-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.legend-header h2{margin:0;color:#e3edf4}
+#legend h3{margin:20px 0 8px;font-size:1rem;color:#cce9ed}
+#legend p{margin:4px 0 0;font-size:.82rem;line-height:1.55;color:#bacdd8}
+.legend-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.legend-item{display:flex;align-items:flex-start;gap:10px;padding:10px;background:#172636;border-radius:7px}
+.legend-item strong{font-size:.89rem}
+.legend-symbol{flex:none;display:block;width:31px;height:23px;border:1px solid #567988;border-radius:4px;margin-top:3px}
+.legend-symbol.plot{background:linear-gradient(135deg,#345767 25%,#1c394a 25% 73%,#345767 73%)}
+.legend-symbol.tower{background:linear-gradient(to top,#61aaa6 0 55%,transparent 55%) left bottom/42% 100% no-repeat,linear-gradient(#d0a56d,#5f9b92) right bottom/42% 100% no-repeat}
+.legend-symbol.heat{background:linear-gradient(90deg,#397d91,#4fbeb2,#b6d783,#f4ae59,#ff7056);outline:1px solid #d3abff}
+.legend-symbol.outline{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 4px,#8ab1bd55 4px 5px)}
+.legend-symbol.reference{border:0;border-top:2px solid #90d9ff;border-radius:70%;height:18px;position:relative}
+.legend-symbol.reference::after{content:"";position:absolute;top:0;left:6px;width:5px;height:5px;border-radius:50%;background:#cef8ff}
+.legend-symbol.window{background:repeating-linear-gradient(90deg,#88623d 0 4px,#f7c38d 4px 7px);box-shadow:0 0 9px #f7c38d44}
+.legend-symbol.cloud-mark{border-radius:60%;background:radial-gradient(ellipse at 50% 35%,#c9e6ec,#648997)}
+.legend-symbol.evidence{background:linear-gradient(0deg,transparent 15%,#a3becb 15% 23%,transparent 23% 45%,#ceafff 45% 56%,transparent 56% 75%,#ffbf79 75% 86%,transparent 86%)}
+.legend-symbol.drop{border-radius:50%;background:radial-gradient(circle at 35% 28%,#ebfffb,#579893 40%,#182d42);width:23px}
+.legend-states{display:flex;flex-wrap:wrap;gap:7px 12px;grid-column:1/-1;font-size:.8rem;padding:6px}
+#roofControls{padding:4px 16px 6px;gap:5px;flex:none;flex-wrap:nowrap;overflow-x:auto}
+#roofControls button{flex:none;white-space:nowrap}
+@media(max-width:680px){#roofControls{padding-inline:10px}}
+@media(max-width:580px){#legendDialog{padding:14px}.legend-items{grid-template-columns:1fr}}
+
+.legend-symbol.defect-mark{background:linear-gradient(131deg,#60736c 0 47%,#302029 48% 55%,#bd8560 56% 61%,#524345 62%)}

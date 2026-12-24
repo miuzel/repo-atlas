@@ -86,3 +86,43 @@ requirements:
 已有目录用 `python -I <skill>/scripts/atlas.py "<repo>" "<out>" --render` 直接刷新界面。改用 `--headers-only` 只读末帧 SHA 已收录的合格文件，更新 facts.json、header-profile.json 和 HTML，保留 mainline.yaml 与账本。普通采集从已读取的各帧 blob 提取。每次检查开头 4096 字节，按后缀与目录交错抽样至多 72 个文件。查看 profile 的 sample 与 rules，在少数对应文件核实边界、分隔符、用途字段和反例。自定义字段示例为 mainline.yaml 顶层的 `header_fields: [本文件承担, ModulePurpose]`，只接受在样本出现的组合。常见模块注释可降级识别。说明截至 180 字，启发式可能误取首个函数注释。缺失留空，分享前检查描述是否敏感。
 
 点击文件或 SHA 可复制路径、提交或供 Bash 使用的 git show。脚本仅在仓库根和末帧 HEAD 匹配且 origin 为支持的 GitHub.com / GitLab.com 格式时生成固定提交链接。未联网核验可达性。加 `--no-web` 可省略链接。当前工作树另填绝对根目录，例如 C:\Work Tree\repo 或 /home/me/repo。VS Code 的 WSL 模式还需填发行版名。仅当前页保留设置，点击才请求系统处理协议。当前代码、行号可能已变，历史内容以指定 SHA 为准。
+
+### 可选城市规划
+
+与 `blocks` 同级的 `city_plan` 记录从项目证据得到的布局判断。键使用地图显示的目录名，不带末尾斜线。最多给 11 个目录设规划，未规划目录仍会生成。若需要把自动合并的目录单独取出，可先用现有的 `districts` 指定真实目录前缀。
+
+```yaml
+city_plan:
+  src/engine:
+    role: core
+    island: center
+    reason: 搜索入口在此执行匹配和结果生成。
+    evidence: [src/engine/search.rs, README.md]
+  tests/integration:
+    role: peripheral
+    island: west
+    reason: 这里验证搜索行为，生产入口不在此处。
+    evidence: [tests/integration/search.rs]
+```
+
+`role` 是该项目在地图上的强调层级，取 `core`、`support`、`peripheral`。`island` 可省略或取 `auto`，也可用 `center`、`west`、`east` 指定岛区。狭屏外侧两岛沿纵向摆放。同岛分组应对应同一条主线或职责边界。应根据入口、架构文档或需求证据划分，未核实的目录保持自动，避免按行数、测试量或改动量推断重要性。可引用路径、Goal ID 或提交 SHA，人工或 Agent 负责核对出处。查看地块详情可以读到理由和证据。
+
+保存后运行 `--render`。渲染器用分级权重和温和的文件数修正分配地块，按同岛模块的合计权重调整岛宽和轮廓比例，并给外岛保留最低容量。岛面和道路由模板生成，无需提供坐标。原始文件计数、楼高与证据等级仍各自独立。没有 `city_plan` 时沿用自动布局。
+
+### 可选缺陷外观
+
+Agent 可以根据项目自行选择定位方法。可核对 Issue、项目缺陷档案、能定位行为的回归测试或修复差异，证实具体文件与缺陷之间的关系后再写入 `defects`。只做有限取证，没有可靠线索就留空。按缺陷 ID 去重。同一缺陷若明确影响多个文件，可对每个文件记录一次。Bug 标题命中、代码行数、测试文件数量和改动次数都不能作为缺陷记录。默认留空。
+
+```yaml
+defects:
+  - path: src/engine/search.py
+    id: BUG-41
+    snapshot: "<facts.json 中确认已知该缺陷的首次采样快照完整 SHA>"
+    evidence: "BUG-41 回归记录确认此文件的匹配行为出错"
+defect_reviews:
+  - path: src/cli.py
+    snapshot: "<已核对的采样快照完整 SHA>"
+    evidence: "已核对项目提供的缺陷清单，该文件没有记录"
+```
+
+两者的路径须在对应采样快照中存在。切到更早的帧时不会提前计数。图上显示已录入的累计缺陷，包含已修复的历史问题，无记录且无明确核对则为未知。外立面分 0、1–2、3–4、5+ 四档，高档最多四栋显示轻量火花。开启减少动态效果时只显示静态故障点。可用「缺陷外观」关闭，点击楼仍可读出处。

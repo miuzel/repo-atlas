@@ -5,7 +5,7 @@
 <header><div class="brand"><b id="brandName"></b></div><nav><button id="code">代码城市</button><button id="global">Goal 群</button></nav><div class="skyMenu"><select id="scenery" aria-label="远景环境（仅 3D，与 Git 时间无关）" title="装饰远景 · 本机时间独立于 Git 历史"><option value="off">远景 · 关</option><option value="local" selected>本机时间</option><option value="11">远景 · 日</option><option value="18">远景 · 暮</option><option value="22">远景 · 夜</option></select><button id="help">?</button></div></header>
 <div class="tools"><select id="goal" aria-label="能力或需求"><option value="">全部能力与需求</option></select>
 <div id="codeTools" hidden><input id="query" type="search" placeholder="筛选文件路径"><select id="metric" aria-label="指标"><option value="freq">近期改动</option><option value="size">行数</option><option value="in">被引用数</option></select><button id="hot">大且常改</button></div>
-<div id="layers" aria-label="图层"><button id="references" aria-pressed="true" title="静态代码引用 · 放大或点楼查看文件边">代码引用</button><button id="cloud" aria-pressed="false">☁ 功能云</button><button id="lamps" title="按所选 Git 帧的近期改动显示暖窗，独立于远景时间" aria-pressed="true">活动灯</button><button id="pages" aria-label="下一组云" hidden></button></div><button id="findGoal">Goal 索引</button><button id="clear">清除</button><button id="toggle">详情</button></div>
+<div id="layers" aria-label="图层"><button id="references" aria-pressed="true" title="静态代码引用 · 放大或点楼查看文件边">代码引用</button><button id="cloud" aria-pressed="false">☁ 功能云</button><button id="lamps" title="按所选 Git 帧的近期改动显示暖窗，独立于远景时间" aria-pressed="true">活动灯</button><button id="defects" type="button" aria-pressed="true" title="外立面按有出处的历史缺陷记录显示">缺陷外观</button><button id="pages" aria-label="下一组云" hidden></button></div><button id="findGoal">Goal 索引</button><button id="clear">清除</button><button id="toggle">详情</button></div>
 <main>
 <section id="scene">
 <div id="finder" hidden>
@@ -15,12 +15,12 @@
 <select id="signal" aria-label="关联证据"><option value="">全部证据</option><option value="pin">主线列入</option><option value="wide">主链路径 ≥ 2</option></select>
 <button id="matchCount"></button><button id="resetFind">清空检索</button><small id="density"></small>
 <div id="matches" hidden></div></div>
-<div id="legend"></div>
+<div id="roofControls" class="roofs" role="group" aria-label="屋顶类型筛选" hidden></div>
 <div id="treeBar" hidden></div>
 <section id="streets" hidden></section><div id="viewport">
-<canvas id="map" tabindex="0" aria-label="可交互地图，方向键平移，加减缩放，R 旋转。点空白处或按 Esc 取消选择。详情面板也可按名称浏览。"></canvas><canvas id="effects" aria-hidden="true"></canvas>
+<canvas id="map" tabindex="0" aria-label="可交互地图，方向键平移，加减缩放，R 旋转。3D 中用 WASD 移动，按住空格拖动平移。点空白处或按 Esc 取消选择。详情面板也可按名称浏览。"></canvas><canvas id="effects" aria-hidden="true"></canvas>
 <div id="camera"><div class="switch"><button id="flat">2D</button><button id="orbit">3D</button></div>
-<button id="pan" title="切换拖动模式">旋转</button><button id="full" title="恢复全景" aria-label="恢复全景">全景</button><button id="showKey" aria-expanded="true" aria-controls="legend">图例</button></div>
+<button id="pan" title="切换拖动模式">旋转</button><button id="full" title="恢复全景" aria-label="恢复全景">全景</button><button id="showKey" aria-haspopup="dialog" aria-expanded="false" aria-controls="legendDialog">图例</button></div>
 <div id="zoom"><button id="plus" aria-label="放大">＋</button><small id="scale"></small><button id="minus" aria-label="缩小">−</button></div>
 <div id="hover" hidden></div>
 <div id="hint"></div>
@@ -34,6 +34,10 @@
 </section>
 <aside id="drawer" hidden><div id="drawerTop"><div id="tabs"></div><button id="close" aria-label="收起详情">×</button></div><div id="content"></div></aside>
 </main>
+<dialog id="legendDialog" aria-labelledby="legendTitle">
+<div class="legend-header"><h2 id="legendTitle">地图图例</h2><form method="dialog"><button autofocus aria-label="关闭图例">关闭</button></form></div>
+<div id="legend"></div>
+</dialog>
 <dialog id="sourceBox">
 <form method="dialog"><button style="float:right" aria-label="关闭源码导航">×</button></form>
 <h3 id="sourceTitle"></h3><p id="sourcePath"></p>
